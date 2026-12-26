@@ -25,7 +25,7 @@ public class ItemFetcher {
     private static final String FOLDER_NAME = ".webCache";
     private static final String PACK_INFO_NAME = "_packinfo.yml";
 
-    private static final String API_URL = "https://mc2.api.justonedev.net/api/duplos/all";
+    private static final String API_URL = "https://mc2.api.justonedev.net/api/backpacks/all";
 
     private final HttpClient httpClient;
     private final File itemFolder;

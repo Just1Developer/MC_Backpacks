@@ -34,6 +34,8 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.RecipeChoice;
+import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -51,12 +53,14 @@ import java.util.UUID;
 
 public class Backpacks implements Listener {
 
-    private static final Material MATERIAL = Material.BLACK_DYE;
+    private static final Material MATERIAL = Material.MAGENTA_DYE;
     private static final String MODEL_FORMAT = "backpack_%s_%s";
     private static final int NO_UUID = -1;
     private static final int UUID_LENGTH = 9;
 
     private static final String backpackInventoryTitleStart = "§8Backpack - ", backpackInventoryTitleSeparator = " - ";
+
+    private final Map<BackpackMaterial, Map<BackpackColor, ItemStack>> defaultItems;
 
     private final ResourceHandler resourceHandler;
     private final NamespacedKey keyColor;
@@ -73,6 +77,7 @@ public class Backpacks implements Listener {
         this.keyMaterial = resourceHandler.getKey("material");
         this.keyUUID = resourceHandler.getKey("uuid");
         this.config = config;
+        defaultItems = new HashMap<>();
         items = new ArrayList<>();
     }
 
@@ -84,19 +89,22 @@ public class Backpacks implements Listener {
         // recognizes the presence of recipes
         ArrayList<Item> items = new ArrayList<>();
         for (BackpackMaterial material : BackpackMaterial.values()) {
+            Map<BackpackColor, ItemStack> map = new HashMap<>();
             if (material == BackpackMaterial.ENDER) {
-                items.add(
-                        new CraftableItem(MATERIAL)
-                                .withDisplayName(material.getDisplayName())
-                                .withTag(keyMaterial, material.toString())
-                                .withModel(ModelDataInformation.withName(material.getModelName()))
-                                .withShapedRecipeKey(resourceHandler.getKey(material.getModelName()))
-                                .withCraftCount(1)
-                                .withRecipeShape("OEO", "OCO", "OOO")
-                                .withIngredient('E', Material.ENDER_EYE)
-                                .withIngredient('C', Material.CHEST)
-                                .withIngredient('O', Material.OBSIDIAN)
-                );
+                CraftableItem item = new CraftableItem(MATERIAL)
+                        .withDisplayName(material.getDisplayName())
+                        .withTag(keyMaterial, material.toString())
+                        .withModel(ModelDataInformation.withName(material.getModelName()))
+                        .withShapedRecipeKey(resourceHandler.getKey(material.getModelName()))
+                        .withCraftCount(1)
+                        .withMeta(meta -> meta.setMaxStackSize(1))
+                        .withRecipeShape("OEO", "OCO", "OOO")
+                        .withIngredient('E', Material.ENDER_EYE)
+                        .withIngredient('C', Material.CHEST)
+                        .withIngredient('O', Material.OBSIDIAN);
+                map.put(BackpackColor.DEFAULT, item.create(1));
+                defaultItems.put(material, map);
+                items.add(item);
                 continue;
             }
             for (BackpackColor color : BackpackColor.values()) {
@@ -104,7 +112,8 @@ public class Backpacks implements Listener {
                         .withDisplayName(material.getDisplayName())
                         .withTag(keyColor, color.toString())
                         .withTag(keyMaterial, material.toString())
-                        .withModel(ModelDataInformation.withName(compileName(material, color)));
+                        .withModel(ModelDataInformation.withName(compileName(material, color)))
+                        .withMeta(meta -> meta.setMaxStackSize(1));
                 if (color == BackpackColor.DEFAULT && material == BackpackMaterial.LEATHER) {
                     item.withShapedRecipeKey(resourceHandler.getKey(compileName(material, color)))
                             .withCraftCount(1)
@@ -112,8 +121,39 @@ public class Backpacks implements Listener {
                             .withIngredient('L', Material.LEATHER)
                             .withIngredient('C', Material.CHEST);
                 }
+
+                if (color != BackpackColor.DEFAULT) {
+                    item.withUnshapedRecipeKey(resourceHandler.getKey("color_" + compileName(material, color)))
+                            .withCraftCount(1)
+                            .withRecipeGroup("group_coloring")
+                            .withIngredients(color.getCraftingMaterial())
+                            .withUnshapedModifier(recipe -> {
+                                recipe.addIngredient(RecipeChoice.predicateChoice(backpack ->
+                                                getMaterialOfBackpackNullable(backpack) == material
+                                                        && getColorOfBackpack(backpack) != color,
+                                        map.get(BackpackColor.DEFAULT)));
+                            });
+                }
+
+                if (material.hasPrevious() && material.getPrevious().getRequiredAmountToUpgrade() < 9) {
+
+                    item.withShapedRecipeKey(resourceHandler.getKey("upgrade" + compileName(material, color)))
+                            .withCraftCount(1)
+                            .withRecipeGroup("group_" + compileName(material, BackpackColor.DEFAULT))
+                            .withRecipeShape("MMM", "MBM", "MMM")
+                            .withIngredient('M', material.getPrevious().getUpgradeMaterial())
+                            .withShapedModifier(recipe -> {
+                                recipe.setIngredient('B', RecipeChoice.predicateChoice(backpack ->
+                                                getMaterialOfBackpackNullable(backpack) == material.getPrevious()
+                                                && getColorOfBackpack(backpack) == color,
+                                        defaultItems.get(material.getPrevious()).get(color)));
+                            });
+                            //.withIngredient('B', MATERIAL); // this is filtered out later when its just dye
+                }
+                map.put(color, item.create(1));
                 items.add(item);
             }
+            defaultItems.put(material, map);
         }
         System.out.println("Generated %d items.".formatted(items.size()));
         return items;
@@ -147,7 +187,7 @@ public class Backpacks implements Listener {
                 // is colorable backpack
                 if (backpack == null) backpack = item;
                 else return;
-            } else if (mappedColor.isPresent() && mappedColor.get().isCraftableByColoring() && !ItemModelHandler.hasModelData(item)) {
+            } else if (mappedColor.isPresent() && !ItemModelHandler.hasModelData(item)) {
                 if (newColor == null) newColor = mappedColor.get();
                 else return;
             } else if (item.getType() != Material.AIR) return;
@@ -206,6 +246,12 @@ public class Backpacks implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void cancelRegularRecipes(PrepareItemCraftEvent e) {
         if (e.getInventory().getResult() == null) return;
+        if (getMaterialOfBackpack(e.getInventory().getResult()).hasPrevious()) {
+            // registered recipe for upgrading with regular dye instead of backpack
+            // if its a backpack it will be emplaced by the upgrade event
+            Bukkit.broadcastMessage("Upgraded backpack discovered as craft result. Not allowed. Cancelling.");
+            e.getInventory().setResult(null);
+        }
         for (ItemStack item : e.getInventory().getMatrix()) {
             if (getMaterialOfBackpackNullable(item) != null) {
                 Bukkit.broadcastMessage("Illegal Recipe Discovered. Deleting Result");

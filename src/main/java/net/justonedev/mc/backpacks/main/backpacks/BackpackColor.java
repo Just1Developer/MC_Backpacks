@@ -22,7 +22,6 @@ public enum BackpackColor {
     RED(Material.RED_DYE, "red", 14),
     YELLOW(Material.YELLOW_DYE, "yellow", 15),
     WHITE(Material.WHITE_DYE, "white", 16),
-    ENDER(Material.VOID_AIR, "ender_backpack", 0),
     ;
 
     private final Material craftingMaterial;
@@ -45,14 +44,6 @@ public enum BackpackColor {
 
     public int getLegacyModelDataOffset() {
         return legacyModelDataOffset;
-    }
-
-    public boolean isColor() {
-        return this != DEFAULT && this != ENDER;
-    }
-
-    public boolean isCraftableByColoring() {
-        return this != ENDER;
     }
 
     public static Optional<BackpackColor> getByModelName(String modelName) {

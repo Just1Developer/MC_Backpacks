@@ -15,7 +15,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -24,8 +26,11 @@ public class CraftableItem extends Item {
     private final Map<Material, Integer> shapelessMaterials;
     private final Map<Character, Material> mappedMaterials;
 
+    private String recipeGroup = null;
     private NamespacedKey shapedKey;
     private NamespacedKey unshapedKey;
+    private final List<Consumer<ShapedRecipe>> shapedRecipeModifiers = new ArrayList<>();
+    private final List<Consumer<ShapelessRecipe>> shapelessRecipeModifiers = new ArrayList<>();
     private int craftCount = 1;
 
     private boolean leaveEmptyBucket = false;
@@ -77,6 +82,26 @@ public class CraftableItem extends Item {
         return this;
     }
 
+    public CraftableItem withRecipeGroup(String groupName) {
+        recipeGroup = groupName;
+        return this;
+    }
+
+    public CraftableItem removeRecipeGroup() {
+        recipeGroup = "";
+        return this;
+    }
+
+    public CraftableItem withShapedModifier(Consumer<ShapedRecipe> consumer) {
+        this.shapedRecipeModifiers.add(consumer);
+        return this;
+    }
+
+    public CraftableItem withUnshapedModifier(Consumer<ShapelessRecipe> consumer) {
+        this.shapelessRecipeModifiers.add(consumer);
+        return this;
+    }
+
     public CraftableItem registerRecipe() {
         registerShapedRecipe();
         registerUnshapedRecipe();
@@ -104,9 +129,11 @@ public class CraftableItem extends Item {
         if (!hasUnshapedRecipe()) return;
         BackpacksMain.singleton().getLogger().info("Registering Unshaped Recipe with key " + unshapedKey + " for item " + getDisplayName());
         ShapelessRecipe craftingRecipe = new ShapelessRecipe(unshapedKey, super.create(craftCount));
+        if (hasGroupName()) craftingRecipe.setGroup(recipeGroup);
         for (var entry : shapelessMaterials.entrySet()) {
             craftingRecipe.addIngredient(entry.getValue(), entry.getKey());
         }
+        shapelessRecipeModifiers.forEach(consumer -> consumer.accept(craftingRecipe));
         Bukkit.addRecipe(craftingRecipe);
     }
 
@@ -115,9 +142,11 @@ public class CraftableItem extends Item {
         BackpacksMain.singleton().getLogger().info("Registering Shaped Recipe with key " + shapedKey + " for item " + getDisplayName());
         ShapedRecipe shapedRecipe = new ShapedRecipe(shapedKey, super.create(craftCount));
         shapedRecipe.shape(shape);
+        if (hasGroupName()) shapedRecipe.setGroup(recipeGroup);
         for (var entry : mappedMaterials.entrySet()) {
             shapedRecipe.setIngredient(entry.getKey(), entry.getValue());
         }
+        shapedRecipeModifiers.forEach(consumer -> consumer.accept(shapedRecipe));
         Bukkit.addRecipe(shapedRecipe);
     }
 
@@ -284,6 +313,19 @@ public class CraftableItem extends Item {
 
     public NamespacedKey getUnshapedKey() {
         return unshapedKey;
+    }
+
+    public List<NamespacedKey> getRecipeKeys() {
+        if (hasShapedRecipe()) return hasUnshapedRecipe() ? List.of(shapedKey, unshapedKey) : List.of(shapedKey);
+        return hasUnshapedRecipe() ? List.of(unshapedKey) : List.of();
+    }
+
+    public boolean hasGroupName() {
+        return this.recipeGroup != null && !this.recipeGroup.isEmpty();
+    }
+
+    public String getRecipeGroup() {
+        return recipeGroup;
     }
 
     //endregion

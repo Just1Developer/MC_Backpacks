@@ -79,20 +79,15 @@ public class ItemLoader {
         for (Item item : BackpacksMain.backpacks.generateDefaultItems()) {
             this.loadedItems.add(item);
             if (item instanceof CraftableItem craftableItem) {
-                System.out.println("Is Craftable: " + craftableItem.getDisplayName() + ", " + craftableItem.getMaterial());
-                if (craftableItem.hasShapedRecipe()) {
-                    System.out.println("Even has shaped recipe: " + craftableItem.getShapedKey().toString());
-                    craftKeys.add(craftableItem.getShapedKey());
-                    craftableItem.registerRecipe();
-                }
-                else if (craftableItem.hasUnshapedRecipe()) craftKeys.add(craftableItem.getUnshapedKey());
+                craftableItem.registerRecipe();
+                craftKeys.addAll(craftableItem.getRecipeKeys());
             }
         }
-        System.out.println("Loaded %d items with %d craft keys".formatted(this.loadedItems.size(), this.craftKeys.size()));
+        BackpacksMain.singleton().getLogger().info("Loaded %d items with %d craft keys".formatted(this.loadedItems.size(), this.craftKeys.size()));
     }
 
     public void reloadItems() {
-        BackpacksMain.singleton().getLogger().info("Reloading Duplo Items...");
+        BackpacksMain.singleton().getLogger().info("Reloading Backpack Items...");
         loadItems(false, true);
     }
 
