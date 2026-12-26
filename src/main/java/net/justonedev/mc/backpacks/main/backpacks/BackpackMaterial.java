@@ -3,10 +3,10 @@ package net.justonedev.mc.backpacks.main.backpacks;
 import org.bukkit.Material;
 
 public enum BackpackMaterial {
-    LEATHER(2, "leather", "§fBackpack", Material.IRON_INGOT, 8),
-    IRON(3, "iron", "§fBackpack", Material.GOLD_INGOT, 8),
-    GOLD(4, "gold", "§fBackpack", Material.DIAMOND, 8),
-    DIAMOND(6, "diamond", "§eBackpack", Material.NETHERITE_INGOT, 9),   // disabled
+    LEATHER(1, "leather", "§fBackpack", Material.IRON_INGOT, 8),
+    IRON(2, "iron", "§fBackpack", Material.GOLD_INGOT, 8),
+    GOLD(3, "gold", "§fBackpack", Material.DIAMOND, 8),
+    DIAMOND(5, "diamond", "§eBackpack", Material.NETHERITE_INGOT, 9),   // disabled
     NETHERITE(9, "netherite", "§bBackpack", Material.AXOLOTL_SPAWN_EGG, 9),
     ENDER(3, "ender", "§5Ender Backpack", Material.END_PORTAL_FRAME, 9);
 

@@ -84,7 +84,7 @@ public class Backpacks implements Listener {
     //region Item Generation
 
     public List<Item> generateDefaultItems() {
-        System.out.println("Generating default items...");
+        BackpacksMain.singleton().getLogger().info("Generating default items...");
         // Don't register recipes with this, but its needed so that export
         // recognizes the presence of recipes
         ArrayList<Item> items = new ArrayList<>();
@@ -155,7 +155,6 @@ public class Backpacks implements Listener {
             }
             defaultItems.put(material, map);
         }
-        System.out.println("Generated %d items.".formatted(items.size()));
         return items;
     }
 
@@ -199,7 +198,6 @@ public class Backpacks implements Listener {
 
         if (getColorOfBackpack(backpack) == getColorOfBackpack(result)) return;
         e.getInventory().setResult(result);
-        Bukkit.broadcastMessage("§eAllowed Coloring Discovered. Un-deleting Result");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -240,7 +238,6 @@ public class Backpacks implements Listener {
         ItemStack result = backpack.clone();
         applyToItem(result, currentMaterial.getNext());
         e.getInventory().setResult(result);
-        Bukkit.broadcastMessage("§eAllowed Upgrade Discovered. Un-deleting Result");
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -249,12 +246,10 @@ public class Backpacks implements Listener {
         if (getMaterialOfBackpack(e.getInventory().getResult()).hasPrevious()) {
             // registered recipe for upgrading with regular dye instead of backpack
             // if its a backpack it will be emplaced by the upgrade event
-            Bukkit.broadcastMessage("Upgraded backpack discovered as craft result. Not allowed. Cancelling.");
             e.getInventory().setResult(null);
         }
         for (ItemStack item : e.getInventory().getMatrix()) {
             if (getMaterialOfBackpackNullable(item) != null) {
-                Bukkit.broadcastMessage("Illegal Recipe Discovered. Deleting Result");
                 e.getInventory().setResult(null);
             }
         }
@@ -352,7 +347,6 @@ public class Backpacks implements Listener {
 
     @EventHandler
     public void onInteract(PlayerInteractEvent e) {
-        Bukkit.broadcastMessage("Use item in hand: " + e.useItemInHand());
         if (e.getItem() == null) return;
         if (e.getAction().equals(Action.LEFT_CLICK_AIR) || e.getAction().equals(Action.LEFT_CLICK_BLOCK)) return;
         if (e.getAction().equals(Action.RIGHT_CLICK_BLOCK) && !e.getPlayer().isSneaking() && INTERACTABLES.contains(Objects.requireNonNull(e.getClickedBlock()).getType())) return;

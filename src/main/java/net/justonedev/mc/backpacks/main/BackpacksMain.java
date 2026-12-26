@@ -87,10 +87,7 @@ public final class BackpacksMain extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        itemLoader.getCraftKeys().forEach(key -> {
-            System.out.println("Learning " + key);
-            event.getPlayer().discoverRecipe(key);
-        });    // event.getPlayer()::discoverRecipe
+        itemLoader.getCraftKeys().forEach(event.getPlayer()::discoverRecipe);
     }
 
     private boolean isNewModelVersion() {
