@@ -1,6 +1,5 @@
 package net.justonedev.mc.backpacks.main.item;
 
-import net.justonedev.mc.backpacks.main.BackpacksMain;
 import net.justonedev.mc.backpacks.main.resourcepack.ModelDataInformation;
 import net.kyori.adventure.text.TextComponent;
 import org.bukkit.Bukkit;
@@ -127,7 +126,6 @@ public class CraftableItem extends Item {
 
     private void registerUnshapedRecipe() {
         if (!hasUnshapedRecipe()) return;
-        BackpacksMain.singleton().getLogger().info("Registering Unshaped Recipe with key " + unshapedKey + " for item " + getDisplayName());
         ShapelessRecipe craftingRecipe = new ShapelessRecipe(unshapedKey, super.create(craftCount));
         if (hasGroupName()) craftingRecipe.setGroup(recipeGroup);
         for (var entry : shapelessMaterials.entrySet()) {
@@ -139,7 +137,6 @@ public class CraftableItem extends Item {
 
     private void registerShapedRecipe() {
         if (!hasShapedRecipe()) return;
-        BackpacksMain.singleton().getLogger().info("Registering Shaped Recipe with key " + shapedKey + " for item " + getDisplayName());
         ShapedRecipe shapedRecipe = new ShapedRecipe(shapedKey, super.create(craftCount));
         shapedRecipe.shape(shape);
         if (hasGroupName()) shapedRecipe.setGroup(recipeGroup);

@@ -1,6 +1,6 @@
 package net.justonedev.mc.backpacks.main.resourcepack;
 
-import net.justonedev.mc.backpacks.main.BackpacksMain;
+import net.justonedev.mc.backpacks.main.Backpacks;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -36,7 +36,7 @@ public final class ItemModelHandler {
      */
     public static void applyModelData(ItemStack itemStack, String modelName, int customModelData) {
         if (itemStack == null) return;
-        ResourceHandler resourceHandler = BackpacksMain.getResourceHandler();
+        ResourceHandler resourceHandler = Backpacks.getResourceHandler();
         itemStack.editMeta(itemMeta -> {
             if (resourceHandler.shouldUseNewModels()) {
                 String resourceDomain = resourceHandler.getResourceDomain();
@@ -65,7 +65,7 @@ public final class ItemModelHandler {
      */
     public static boolean hasModelData(ItemStack itemStack) {
         if (itemStack == null) return false;
-        ResourceHandler resourceHandler = BackpacksMain.getResourceHandler();
+        ResourceHandler resourceHandler = Backpacks.getResourceHandler();
         ItemMeta itemMeta = itemStack.getItemMeta();
         if (itemMeta == null) return false;
         if (resourceHandler.shouldUseNewModels()) {
@@ -97,7 +97,7 @@ public final class ItemModelHandler {
      */
     public static void removeModelData(ItemStack itemStack) {
         if (itemStack == null) return;
-        ResourceHandler resourceHandler = BackpacksMain.getResourceHandler();
+        ResourceHandler resourceHandler = Backpacks.getResourceHandler();
         ItemMeta itemMeta = itemStack.getItemMeta();
         if (itemMeta == null) return;
         if (resourceHandler.shouldUseNewModels()) {
@@ -127,7 +127,7 @@ public final class ItemModelHandler {
      */
     public static ModelDataInformation getModelData(ItemStack itemStack) {
         if (itemStack == null) return ModelDataInformation.none();
-        ResourceHandler resourceHandler = BackpacksMain.getResourceHandler();
+        ResourceHandler resourceHandler = Backpacks.getResourceHandler();
         ItemMeta itemMeta = itemStack.getItemMeta();
         if (itemMeta == null) return ModelDataInformation.none();
         if (resourceHandler.shouldUseNewModels()) {

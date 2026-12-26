@@ -1,6 +1,6 @@
 package net.justonedev.mc.backpacks.main.resourcepack;
 
-import net.justonedev.mc.backpacks.main.BackpacksMain;
+import net.justonedev.mc.backpacks.main.Backpacks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.inventory.InventoryView;
@@ -17,7 +17,7 @@ public enum InventoryReader {
 
     // For cross-version, since it's a different type depending on the version (class vs interface)
     public static String getInventoryViewTitle(Object inventoryView) {
-        if (BackpacksMain.getResourceHandler().shouldUseNewModels()) {
+        if (Backpacks.getResourceHandler().shouldUseNewModels()) {
             return getNewViewTitle((InventoryView) inventoryView);
         } else {
             return safeGetViewTitle(inventoryView);
@@ -58,7 +58,7 @@ public enum InventoryReader {
             return (result != null) ? result.toString() : "";
 
         } catch (Exception e) {
-            BackpacksMain.singleton().getLogger().warning("Failed to get title from inventoryView, please contact the JustOneDeveloper if this issue is reproducible.");
+            Backpacks.singleton().getLogger().warning("Failed to get title from inventoryView, please contact the JustOneDeveloper if this issue is reproducible.");
             return "";
         }
     }

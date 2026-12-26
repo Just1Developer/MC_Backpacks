@@ -2,8 +2,7 @@ package net.justonedev.mc.backpacks.main.item;
 
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
-import net.justonedev.mc.backpacks.main.BackpacksMain;
-import net.justonedev.mc.backpacks.main.backpacks.Backpacks;
+import net.justonedev.mc.backpacks.main.Backpacks;
 import net.justonedev.mc.backpacks.main.fetcher.ItemFetchResult;
 import net.justonedev.mc.backpacks.main.fetcher.ItemFetcher;
 import net.justonedev.mc.backpacks.main.resourcepack.ModelDataInformation;
@@ -73,40 +72,41 @@ public class ItemLoader {
     }
 
     public void loadItemsFromCode() {
+        loadItems(false, false);
         this.loadedItems.clear();
         this.craftKeys.forEach(key -> Bukkit.getOnlinePlayers().forEach(player -> player.undiscoverRecipe(key)));
         this.craftKeys.clear();
-        for (Item item : BackpacksMain.backpacks.generateDefaultItems()) {
+        for (Item item : Backpacks.backpacksHandler.generateDefaultItems()) {
             this.loadedItems.add(item);
             if (item instanceof CraftableItem craftableItem) {
                 craftableItem.registerRecipe();
                 craftKeys.addAll(craftableItem.getRecipeKeys());
             }
         }
-        BackpacksMain.singleton().getLogger().info("Loaded %d items with %d craft keys".formatted(this.loadedItems.size(), this.craftKeys.size()));
+        Backpacks.singleton().getLogger().info("Loaded %d items with %d craft keys".formatted(this.loadedItems.size(), this.craftKeys.size()));
     }
 
     public void reloadItems() {
-        BackpacksMain.singleton().getLogger().info("Reloading Backpack Items...");
+        Backpacks.singleton().getLogger().info("Reloading Backpack Items...");
         loadItems(false, true);
     }
 
     private void loadItems(boolean resetOnFailure, boolean unloadItems) {
         ItemFetchResult result = itemFetcher.fetch();
         if (result.isUpToDate()) {
-            BackpacksMain.singleton().getLogger().info("Loaded items are already up to date. Skipping...");
+            Backpacks.singleton().getLogger().info("Loaded items are already up to date. Skipping...");
             return;
         }
         if (result.isError()) {
-            BackpacksMain.singleton().getLogger().info("Failed to load items.");
+            Backpacks.singleton().getLogger().info("Failed to load items.");
             if (resetOnFailure) {
-                BackpacksMain.setDefaultResourcePack();
+                Backpacks.setDefaultResourcePack();
                 loadItemsFrom(parentFolder);
             }
             return;
         }
 
-        BackpacksMain.singleton().getLogger().info("Loading items. Unloading old: " + unloadItems);
+        Backpacks.singleton().getLogger().info("Loading items. Unloading old: " + unloadItems);
         if (unloadItems) unloadItems();
         readPackInfo(result.packInfo());
         for (File file : result.items()) {
@@ -129,7 +129,7 @@ public class ItemLoader {
             try {
                 loadItem(file);
             } catch (Exception e) {
-                BackpacksMain.singleton().getLogger().severe("Error while loading %s, skipping..: %s%n%s".formatted(file.getName(), e, e.fillInStackTrace()));
+                Backpacks.singleton().getLogger().severe("Error while loading %s, skipping..: %s%n%s".formatted(file.getName(), e, e.fillInStackTrace()));
             }
         }
         discoverRecipes();
@@ -164,11 +164,11 @@ public class ItemLoader {
         String hash = getOrDefault(config, PACK_INFO_KEY_HASH, null);
         // keep as hardcoded values
         if (hash == null || link == null) return;
-        BackpacksMain.setResourcePack(link, hash);
+        Backpacks.setResourcePack(link, hash);
     }
 
     private void loadItem(File file) {
-        BackpacksMain.singleton().getLogger().info("Loading " + file.getName());
+        Backpacks.singleton().getLogger().info("Loading " + file.getName());
         FileConfiguration config = YamlConfiguration.loadConfiguration(file);
         Material material = Registry.MATERIAL.get(Objects.requireNonNull(NamespacedKey.fromString(getOrDefault(config, KEY_MATERIAL, ""))));
         String customDisplayName = getOrDefault(config, KEY_DISPLAY_NAME, null);
@@ -357,14 +357,14 @@ public class ItemLoader {
             setIfNotNull(config, KEY_CRAFT_AMOUNT, craftableItem.getCraftCount());
         }
 
-        BackpacksMain.singleton().getLogger().info("Done. Saving...");
+        Backpacks.singleton().getLogger().info("Done. Saving...");
         saveCfg(config, file);
     }
 
     public void saveDefaultItems(File folder) {
-        BackpacksMain.singleton().getLogger().info("Saving default items...");
-        for (Item item : BackpacksMain.generateDefaultItems()) {
-            BackpacksMain.singleton().getLogger().info("Loading " + item.getDisplayName());
+        Backpacks.singleton().getLogger().info("Saving default items...");
+        for (Item item : Backpacks.generateDefaultItems()) {
+            Backpacks.singleton().getLogger().info("Loading " + item.getDisplayName());
             File file = new File(folder, "%s.yml".formatted(item.getModelDataInformation().getModelName()));
             saveItem(file, item);
         }
@@ -374,7 +374,7 @@ public class ItemLoader {
         try {
             config.save(file);
         } catch (Exception e) {
-            BackpacksMain.singleton().getLogger().severe("Error while saving config to " + file + ": " + e.getMessage());
+            Backpacks.singleton().getLogger().severe("Error while saving config to " + file + ": " + e.getMessage());
             e.printStackTrace();
         }
     }

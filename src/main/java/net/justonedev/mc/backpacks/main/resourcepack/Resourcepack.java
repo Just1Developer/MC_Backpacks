@@ -4,7 +4,7 @@ import java.util.UUID;
 
 public class Resourcepack {
 	
-	// Generated using [Windows: D   MacOS: shasum -a 1 "Pack.zip"]
+	// Generated using [Windows: certutil -hashfile "§eBackpacks - 26.4.zip" SHA1  MacOS: shasum -a 1 "Pack.zip"]
 	
 	private final String RESOURCE_PACK_URL;
 	private final UUID RESOURCE_PACK_UUID;

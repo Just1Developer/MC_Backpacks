@@ -1,7 +1,6 @@
 package net.justonedev.mc.backpacks.main.item;
 
-import net.justonedev.mc.backpacks.main.BackpacksMain;
-import org.bukkit.Bukkit;
+import net.justonedev.mc.backpacks.main.Backpacks;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.io.File;
@@ -19,7 +18,7 @@ public class Config {
         try {
             config.save(file);
         } catch (Exception e) {
-            BackpacksMain.singleton().getLogger().severe("Error while saving config to " + file + ": " + e.getMessage() + System.lineSeparator() + e.fillInStackTrace());
+            Backpacks.singleton().getLogger().severe("Error while saving config to " + file + ": " + e.getMessage() + System.lineSeparator() + e.fillInStackTrace());
         }
     }
 

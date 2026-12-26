@@ -1,6 +1,6 @@
 package net.justonedev.mc.backpacks.main.fetcher;
 
-import net.justonedev.mc.backpacks.main.BackpacksMain;
+import net.justonedev.mc.backpacks.main.Backpacks;
 
 import java.io.File;
 import java.io.IOException;
@@ -19,7 +19,7 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 public class ItemFetcher {
-    private static final boolean USE_ONLINE_DATA = false;
+    private static final boolean USE_ONLINE_DATA = true;
     private static final Pattern PATTERN_FILE_HEADER = Pattern.compile("^(\\d+);(.+)$");
 
     private static final String FOLDER_NAME = ".webCache";
@@ -49,7 +49,7 @@ public class ItemFetcher {
             if (content.isEmpty()) return ItemFetchResult.upToDate();
             return parseAndSave(content, itemFolder);
         } catch (IOException | InterruptedException e) {
-            BackpacksMain.singleton().getLogger().warning("Error while parsing item folder: " + e + System.lineSeparator() + e.fillInStackTrace());
+            Backpacks.singleton().getLogger().warning("Error while parsing item folder: " + e + System.lineSeparator() + e.fillInStackTrace());
             return ItemFetchResult.error();
         }
     }
@@ -67,7 +67,7 @@ public class ItemFetcher {
         );
 
         if (response.statusCode() != 200) {
-            BackpacksMain.singleton().getLogger().severe("Error while fetching: got %d with %s".formatted(response.statusCode(), response.body()));
+            Backpacks.singleton().getLogger().severe("Error while fetching: got %d with %s".formatted(response.statusCode(), response.body()));
             return null;
         }
 
@@ -105,7 +105,7 @@ public class ItemFetcher {
             try {
                 Files.write(file.toPath(), String.join(System.lineSeparator(), content).getBytes(), StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING);
             } catch (IOException e) {
-                BackpacksMain.singleton().getLogger().severe("Could not save file " + file.getAbsolutePath());
+                Backpacks.singleton().getLogger().severe("Could not save file " + file.getAbsolutePath());
             }
 
             if (fileName.equals(PACK_INFO_NAME)) packInfoFile = file;

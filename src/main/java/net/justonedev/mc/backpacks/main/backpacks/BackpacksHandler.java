@@ -1,7 +1,7 @@
 package net.justonedev.mc.backpacks.main.backpacks;
 
 import io.papermc.paper.persistence.PersistentDataContainerView;
-import net.justonedev.mc.backpacks.main.BackpacksMain;
+import net.justonedev.mc.backpacks.main.Backpacks;
 import net.justonedev.mc.backpacks.main.item.CraftableItem;
 import net.justonedev.mc.backpacks.main.item.Item;
 import net.justonedev.mc.backpacks.main.resourcepack.InventoryReader;
@@ -35,7 +35,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.RecipeChoice;
-import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -51,7 +50,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
 
-public class Backpacks implements Listener {
+public class BackpacksHandler implements Listener {
 
     private static final Material MATERIAL = Material.MAGENTA_DYE;
     private static final String MODEL_FORMAT = "backpack_%s_%s";
@@ -71,7 +70,7 @@ public class Backpacks implements Listener {
 
     private final List<Item> items;
 
-    public Backpacks(ResourceHandler resourceHandler, BackpacksConfig config) {
+    public BackpacksHandler(ResourceHandler resourceHandler, BackpacksConfig config) {
         this.resourceHandler = resourceHandler;
         this.keyColor = resourceHandler.getKey("color");
         this.keyMaterial = resourceHandler.getKey("material");
@@ -84,7 +83,7 @@ public class Backpacks implements Listener {
     //region Item Generation
 
     public List<Item> generateDefaultItems() {
-        BackpacksMain.singleton().getLogger().info("Generating default items...");
+        Backpacks.singleton().getLogger().info("Generating default items...");
         // Don't register recipes with this, but its needed so that export
         // recognizes the presence of recipes
         ArrayList<Item> items = new ArrayList<>();
@@ -281,7 +280,7 @@ public class Backpacks implements Listener {
             if (item == null) continue;
             if (item.getType() == Material.WATER_BUCKET) {
                 bucketList.put(e.getWhoClicked().getUniqueId(), i);
-                Bukkit.getScheduler().scheduleSyncDelayedTask(BackpacksMain.singleton(), () -> {
+                Bukkit.getScheduler().scheduleSyncDelayedTask(Backpacks.singleton(), () -> {
                     int slot = bucketList.getOrDefault(p.getUniqueId(), -500);
                     if (slot >= 0) {
                         bucketList.remove(p.getUniqueId());
@@ -608,7 +607,7 @@ public class Backpacks implements Listener {
     private static int generateRandomUUID() {
         int id = randomInt((int) Math.pow(10, UUID_LENGTH - 1), (int) Math.pow(10, UUID_LENGTH));
         while(true) {
-            if(!new File(BackpacksMain.singleton().getDataFolder() + "/backpacks/", id + ".yml").exists()) break;
+            if(!new File(Backpacks.singleton().getDataFolder() + "/backpacks/", id + ".yml").exists()) break;
             else id = randomInt((int) Math.pow(10, UUID_LENGTH - 1), (int) Math.pow(10, UUID_LENGTH));
         }
         return id;
@@ -626,7 +625,7 @@ public class Backpacks implements Listener {
     //region File Management
 
     private static void saveInvToFile(Inventory inv, int UUID) {
-        File f = new File(BackpacksMain.singleton().getDataFolder() + "/backpacks/", UUID + ".yml");
+        File f = new File(Backpacks.singleton().getDataFolder() + "/backpacks/", UUID + ".yml");
         FileConfiguration cfg = YamlConfiguration.loadConfiguration(f);
 
         cfg.set("inv.size", inv.getSize());
@@ -638,13 +637,13 @@ public class Backpacks implements Listener {
         try {
             cfg.save(f);
         } catch (IOException e) {
-            BackpacksMain.singleton().getLogger().severe("An error occurred while saving config file " + f.getName() + ": " + e.fillInStackTrace());
+            Backpacks.singleton().getLogger().severe("An error occurred while saving config file " + f.getName() + ": " + e.fillInStackTrace());
         }
     }
 
     private static Inventory getFromFile(int UUID, int minRows) {
 
-        File f = new File(BackpacksMain.singleton().getDataFolder() + "/backpacks/", UUID + ".yml");
+        File f = new File(Backpacks.singleton().getDataFolder() + "/backpacks/", UUID + ".yml");
         if(UUID == NO_UUID || !f.exists()) {
             return null;
         }
