@@ -35,7 +35,7 @@ import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 
 @SuppressWarnings("UnstableApiUsage")
-public class Backpacks implements Listener {
+public class Backpacks_old implements Listener {
 
     private static final Map<Class<?>, Method> GET_TITLE_CACHE = new ConcurrentHashMap<>();
 	
@@ -51,7 +51,7 @@ public class Backpacks implements Listener {
 	static String bpName = "§fBackpack", bpNameEnder = "§5Ender-Backpack";
 	static String bpLore1 = "§7Backpack", bpLore2 = "§5Ender-Backpack", bpTitleStart = "§8Backpack - ", bpTitleSeparator = " - ";
 	
-	public Backpacks() {
+	public Backpacks_old() {
 		
 		File f = new File(BackpacksMain.main.getDataFolder(), "config.yml");
 		FileConfiguration cfg = YamlConfiguration.loadConfiguration(f);
@@ -607,7 +607,7 @@ public class Backpacks implements Listener {
 		}
 
 		int size = cfg.getInt("inv.size");
-		if (size == 0) size = Backpacks.size;	// If no size is set yet
+		if (size == 0) size = Backpacks_old.size;	// If no size is set yet
 
 		ConfigurationSection slotSection = cfg.getConfigurationSection("invSlot");
 

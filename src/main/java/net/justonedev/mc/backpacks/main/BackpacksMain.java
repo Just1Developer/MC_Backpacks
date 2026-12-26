@@ -1,5 +1,15 @@
 package net.justonedev.mc.backpacks.main;
 
+import net.justonedev.mc.backpacks.main.backpacks.Backpacks;
+import net.justonedev.mc.backpacks.main.backpacks.BackpacksConfig;
+import net.justonedev.mc.backpacks.main.item.Item;
+import net.justonedev.mc.backpacks.main.item.ItemEffectInjection;
+import net.justonedev.mc.backpacks.main.item.ItemLoader;
+import net.justonedev.mc.backpacks.main.resourcepack.CrossVersionResourceHandler;
+import net.justonedev.mc.backpacks.main.resourcepack.ItemModelHandler;
+import net.justonedev.mc.backpacks.main.resourcepack.ResourceHandler;
+import net.justonedev.mc.backpacks.main.resourcepack.ResourcePackManager;
+import net.justonedev.mc.backpacks.main.resourcepack.Resourcepack;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -14,19 +24,20 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @SuppressWarnings("StaticNonFinalField")
 public final class BackpacksMain extends JavaPlugin implements Listener {
+    private static final boolean FORCE_RESOURCE_PACK = true;
 	
 	public static BackpacksMain main;
-	public static  Backpacks backpacks;
+	public static Backpacks backpacks;
 	public static String PLUGIN_PREFIX = "&7[&6Backpacks&7] &e";
 	public static int RECIPE_LOAD_DELAY_TICKS = 10;
     public static final String TEXTURE_PACK_NAMESPACE = "backpacks";
@@ -34,53 +45,53 @@ public final class BackpacksMain extends JavaPlugin implements Listener {
 
     public static boolean USE_NEW_TEXTURE_PACK_SYSTEM;
 
-    private static boolean isDevelopmentBuild = false;
-	
-	static boolean useResourcePack = true;
-	private static final UUID RESOURCE_PACK_UUID = UUID.randomUUID();
+    private ResourcePackManager resourcePackManager;
+    static ResourceHandler resourceHandler;
+    static boolean isDevelopmentBuild = false;
+    public static boolean useResourcePack = false;
+    private ItemEffectInjection itemEffectInjection;
+    public ItemLoader itemLoader;
 
-    private static final String RESOURCE_PACK_URL = "https://www.dropbox.com/scl/fi/ovyvky4rxqwm7b1bz5zjf/bColored-Backpacks-1.21.4.zip?rlkey=wgvbpxzc9kwxww8vq5noiuln3&st=9qdfw9ax&dl=1";
-	private static final String RESOURCE_PACK_SHA1_STR = "e01b7085ca9b1a0f544dc8ae40492c85e4d1aa82";
-	private static final byte[] RESOURCE_PACK_SHA1 = hexStringToByteArray(RESOURCE_PACK_SHA1_STR);
-
-	private static final String LEGACY_RESOURCE_PACK_URL = "https://www.dropbox.com/scl/fi/238l79hi64kbh0v24j8oc/bColored-Backpacks-1.20.zip?rlkey=zg0jt6bb05chn4stqme5v1ybk&st=by8p5wl3&dl=1";
-	private static final String LEGACY_RESOURCE_PACK_SHA1_STR = "ad9f8ab80e9a14c9eecb78a196d89622669d47e1";
-	private static final byte[] LEGACY_RESOURCE_PACK_SHA1 = hexStringToByteArray(LEGACY_RESOURCE_PACK_SHA1_STR);
-	// Generated using [Windows: certutil -hashfile "§9Tardis Pack.zip" SHA1   MacOS: shasum -a 1 "§9Tardis Pack.zip"]
-
-    private static String inUseResourcePackUrl;
-    private static byte[] inUseResourcePackSHA1;
+    public static final String DEFAULT_PACK_URL = "https://www.dropbox.com/scl/fi/ngxhog980l3c089c339ll/eDuplos.zip?rlkey=04p92dgpgg8gi26ydfocwjx7c&st=upekjcje&dl=1";
+    public static final String DEFAULT_PACK_HASH = "ca7a758f51d4444ce48831a60823a329719d09a4";
 
 	@Override
 	public void onEnable() {
-		main = this;
-        USE_NEW_TEXTURE_PACK_SYSTEM = isNewModelVersion();
-
-        if (USE_NEW_TEXTURE_PACK_SYSTEM) {
-            inUseResourcePackUrl = RESOURCE_PACK_URL;
-            inUseResourcePackSHA1 = RESOURCE_PACK_SHA1;
-        } else {
-            inUseResourcePackUrl = LEGACY_RESOURCE_PACK_URL;
-            inUseResourcePackSHA1 = LEGACY_RESOURCE_PACK_SHA1;
-        }
-
-		if (this.getDescription().getVersion().toLowerCase().contains("dev")) {
+        singleton = this;
+        if (this.getDescription().getVersion().toLowerCase().contains("dev")) {
             isDevelopmentBuild = true;
-            Bukkit.getLogger().warning("[" + this.getDescription().getPrefix() + "] Please note that this is a developer build and could contain bugs or untested features.");
+            getLogger().warning("[" + this.getDescription().getPrefix() + "] Please note that this is a developer build and could contain bugs or untested features.");
         }
-		backpacks = new Backpacks();
-		Bukkit.getPluginManager().registerEvents(this, this);
-		Bukkit.getPluginManager().registerEvents(backpacks, this);
-		Bukkit.getPluginManager().registerEvents(new BackpackCrafting(), this);
+
+        resourceHandler = new CrossVersionResourceHandler();
+        resourcePackManager = new ResourcePackManager(this);
+        getLogger().info("Using new models: " + resourceHandler.shouldUseNewModels());
+
+        BackpacksConfig config = new BackpacksConfig(getDataFolder());
+        backpacks = new Backpacks(resourceHandler, config);
+
+        itemEffectInjection = new ItemEffectInjection(this);
+        itemLoader = new ItemLoader(resourceHandler, itemEffectInjection, new File(getDataFolder(), "items"));
+        itemLoader.loadItemsFromCode();
+
+        Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getPluginManager().registerEvents(backpacks, this);
+		//Bukkit.getPluginManager().registerEvents(new BackpackCrafting(), this);
 
         var command = this.getCommand("backpacks");
 		if (command != null) {
             command.setTabCompleter(this);
             command.setExecutor(this);
         }
-		
-		Bukkit.getScheduler().scheduleSyncDelayedTask(this, () -> backpacks.reloadRecipes(), 10);
 	}
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        itemLoader.getCraftKeys().forEach(key -> {
+            System.out.println("Learning " + key);
+            event.getPlayer().discoverRecipe(key);
+        });    // event.getPlayer()::discoverRecipe
+    }
 
     private boolean isNewModelVersion() {
         String versionString = Bukkit.getVersion();
@@ -106,11 +117,28 @@ public final class BackpacksMain extends JavaPlugin implements Listener {
 	public void onDisable() {
 		// Plugin shutdown logic
 	}
-	
-	@EventHandler
-	public void onJoin(PlayerJoinEvent event) {
-		if (useResourcePack) event.getPlayer().addResourcePack(RESOURCE_PACK_UUID, inUseResourcePackUrl, inUseResourcePackSHA1, "This server uses a resource pack for (colored) backpacks. Usage is recommended.", false);
-	}
+
+    public static void setResourcePack(String link, String hash) {
+        singleton().resourcePackManager.setResourcepack(new Resourcepack(link, hash, FORCE_RESOURCE_PACK));
+    }
+
+    public static void setDefaultResourcePack() {
+        singleton().resourcePackManager.setResourcepack(new Resourcepack(DEFAULT_PACK_URL, DEFAULT_PACK_HASH, FORCE_RESOURCE_PACK));
+    }
+
+    public static ResourceHandler getResourceHandler() {
+        return resourceHandler;
+    }
+
+    static boolean isCustomItem(ItemStack item) {
+        if (ItemModelHandler.hasModelData(item)) return true;
+        return singleton().itemLoader.getLoadedItems().stream().anyMatch(_item -> _item.is(item));
+    }
+
+    private static BackpacksMain singleton;
+    public static BackpacksMain singleton() {
+        return singleton;
+    }
 	
 	@Override
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -130,7 +158,7 @@ public final class BackpacksMain extends JavaPlugin implements Listener {
 		switch(subcmd)
 		{
 			case "reloadrecipes":
-				backpacks.reloadRecipes();
+                itemLoader.loadItemsFromCode();
 				if(args.length != 1)
 				{
 					sender.sendMessage(PLUGIN_PREFIX + "/backpacks reloadRecipes §c<no other arguments here>");
@@ -161,13 +189,22 @@ public final class BackpacksMain extends JavaPlugin implements Listener {
 					{ sender.sendMessage(PLUGIN_PREFIX + "/backpacks " + subcmd + " §6<Player> §9[amount]§e. §cThe amount should be an integer though :)"); return false; }
 				}
 				ItemStack t;
-				if(subcmd.length() == 4) t = backpacks.backpackItem.clone();
-				else t = backpacks.enderbackpackItem.clone();
+				if(subcmd.length() == 4) t = backpacks.getItems().getFirst().create();
+				else t = backpacks.getItems().stream().filter(item -> item.getModelDataInformation().getModelName().contains("ender")).findAny().get().create();
 				t.setAmount(amount);
 				p.getInventory().addItem(t);
 				if(subcmd.length() == 4) sender.sendMessage(PLUGIN_PREFIX + "Gave " + amount + " Backpack" + (amount == 1 ? "" : "s") + " to §c" + p.getName());
 				else sender.sendMessage(PLUGIN_PREFIX + "Gave " + amount + " Ender-Backpack" + (amount == 1 ? "" : "s") + " to §c" + p.getName());
 				break;
+            case "info":
+                if (isDevelopmentBuild) {
+                    if (!(sender instanceof Player player)) {
+                        sender.sendMessage(PLUGIN_PREFIX + "This command can only be executed by a player");
+                        return true;
+                    }
+                    player.sendMessage(backpacks.getDebugInfo(player.getInventory().getItemInMainHand()));
+                }
+                break;
             case "modeldata":
                 if (isDevelopmentBuild) {
                     if (!(sender instanceof Player)) {
@@ -227,15 +264,8 @@ public final class BackpacksMain extends JavaPlugin implements Listener {
 		if(args.length == 3) return Collections.singletonList("[Amount]");
 		return new ArrayList<>();
 	}
-	
-	// Helper method to convert SHA-1 hash string to byte array
-	private static byte[] hexStringToByteArray(String s) {
-		int len = s.length();
-		byte[] data = new byte[len / 2];
-		for (int i = 0; i < len; i += 2) {
-			data[i / 2] = (byte) ((Character.digit(s.charAt(i), 16) << 4)
-					+ Character.digit(s.charAt(i+1), 16));
-		}
-		return data;
-	}
+
+    public static List<Item> generateDefaultItems() {
+        return backpacks.generateDefaultItems();
+    }
 }

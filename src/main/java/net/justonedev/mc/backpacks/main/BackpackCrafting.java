@@ -17,7 +17,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -58,7 +57,7 @@ public class BackpackCrafting implements Listener {
 
             Optional<BackpackColor> mappedColor = BackpackColor.getByCraftingMaterial(item.getType());
 
-			if (Backpacks.isBackpack(item)) {
+			if (Backpacks_old.isBackpack(item)) {
 				if (backpack == null) backpack = item;
 				else return;
 			} else if (mappedColor.isPresent() && mappedColor.get().isCraftableByColoring()) {
@@ -80,11 +79,11 @@ public class BackpackCrafting implements Listener {
         Optional<BackpackColor> colorOptional = BackpackColor.getByCraftingMaterial(color.getType());
         if (colorOptional.isEmpty()) return;
         BackpackColor newColor = colorOptional.get();
-        BackpackColor currentBackpackColor = Backpacks.getColorOfBackpack(backpack);
+        BackpackColor currentBackpackColor = Backpacks_old.getColorOfBackpack(backpack);
 		
 		if (currentBackpackColor == newColor) return;	// Already this color
 
-        Backpacks.applyModelData(newBackpack, newColor);
+        Backpacks_old.applyModelData(newBackpack, newColor);
 		e.getInventory().setResult(newBackpack);
 	}
 	
@@ -99,13 +98,13 @@ public class BackpackCrafting implements Listener {
 		if (e.getSlotType() != InventoryType.SlotType.RESULT) return;
 		
 		ItemStack itemStack = e.getCurrentItem();
-		if (!Backpacks.isBackpack(itemStack)) return;
+		if (!Backpacks_old.isBackpack(itemStack)) return;
 		
 		ItemMeta meta = itemStack.getItemMeta();
 		if (meta == null) return;
 		
 		// If it's a colored backpack, return.
-		if (Backpacks.isColoredBackpack(itemStack)) return;
+		if (Backpacks_old.isColoredBackpack(itemStack)) return;
 		
 		Inventory inventory = e.getClickedInventory();
 		ItemStack[] items = inventory.getStorageContents();

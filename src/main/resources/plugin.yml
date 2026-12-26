@@ -1,7 +1,8 @@
 name: Backpacks
-version: '2.1-RELEASE'
+version: '3.0-DEV'
 main: net.justonedev.mc.backpacks.main.BackpacksMain
-api-version: '1.16'
+api-version: '26.4'
+load: POSTWORLD
 prefix: JustOneDeveloper's Backpacks
 authors: [ JustOneDeveloper ]
 description: Backpacks for spigot
