@@ -356,7 +356,7 @@ public class BackpacksHandler implements Listener {
 
         if (ItemModelHandler.getModelData(item).equals(ModelDataInformation.none())) return;
 
-        BackpackMaterial material = getMaterialOfBackpack(item);
+        BackpackMaterial material = getMaterialOfBackpackNullable(item);
         if (material == null) return;
         e.setCancelled(true);
 

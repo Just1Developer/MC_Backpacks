@@ -10,8 +10,8 @@ import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public enum InventoryReader {
-    ;
+public class InventoryReader {
+    private InventoryReader() { }
 
     private static final Map<Class<?>, Method> GET_TITLE_CACHE = new ConcurrentHashMap<>();
 

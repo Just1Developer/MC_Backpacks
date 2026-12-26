@@ -1,5 +1,5 @@
 name: Backpacks
-version: '3.0-DEV'
+version: '3.0-RC'
 main: net.justonedev.mc.backpacks.main.Backpacks
 api-version: '26.4'
 load: POSTWORLD
