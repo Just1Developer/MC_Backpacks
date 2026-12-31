@@ -3,6 +3,7 @@ package net.justonedev.mc.backpacks.main.backpacks;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import net.justonedev.mc.backpacks.main.Backpacks;
 import net.justonedev.mc.backpacks.main.item.CraftableItem;
+import net.justonedev.mc.backpacks.main.item.CustomItem;
 import net.justonedev.mc.backpacks.main.item.Item;
 import net.justonedev.mc.backpacks.main.resourcepack.InventoryReader;
 import net.justonedev.mc.backpacks.main.resourcepack.ItemModelHandler;
@@ -52,7 +53,6 @@ import java.util.UUID;
 
 public class BackpacksHandler implements Listener {
 
-    private static final Material MATERIAL = Material.MAGENTA_DYE;
     private static final String MODEL_FORMAT = "backpack_%s_%s";
     private static final int NO_UUID = -1;
     private static final int UUID_LENGTH = 9;
@@ -90,10 +90,9 @@ public class BackpacksHandler implements Listener {
         for (BackpackMaterial material : BackpackMaterial.values()) {
             Map<BackpackColor, ItemStack> map = new HashMap<>();
             if (material == BackpackMaterial.ENDER) {
-                CraftableItem item = new CraftableItem(MATERIAL)
+                CraftableItem item = new CustomItem(material.getModelName())
                         .withDisplayName(material.getDisplayName())
                         .withTag(keyMaterial, material.toString())
-                        .withModel(ModelDataInformation.withName(material.getModelName()))
                         .withShapedRecipeKey(resourceHandler.getKey(material.getModelName()))
                         .withCraftCount(1)
                         .withMeta(meta -> meta.setMaxStackSize(1))
@@ -107,11 +106,10 @@ public class BackpacksHandler implements Listener {
                 continue;
             }
             for (BackpackColor color : BackpackColor.values()) {
-                CraftableItem item = new CraftableItem(MATERIAL)
+                CraftableItem item = new CustomItem(compileName(material, color))
                         .withDisplayName(material.getDisplayName())
                         .withTag(keyColor, color.toString())
                         .withTag(keyMaterial, material.toString())
-                        .withModel(ModelDataInformation.withName(compileName(material, color)))
                         .withMeta(meta -> meta.setMaxStackSize(1));
                 if (color == BackpackColor.DEFAULT && material == BackpackMaterial.LEATHER) {
                     item.withShapedRecipeKey(resourceHandler.getKey(compileName(material, color)))
